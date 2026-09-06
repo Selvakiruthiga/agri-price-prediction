@@ -167,7 +167,7 @@ def load_or_generate(file=None):
     df['sin_day']   = np.sin(2*np.pi*df['day_of_year']/365)
     df['cos_day']   = np.cos(2*np.pi*df['day_of_year']/365)
 
-    return df.fillna(method='bfill')
+    return df.bfill()
 
 # ── LSTM simulation (Ridge proxy for Streamlit Cloud CPU) ─────
 @st.cache_data
@@ -329,7 +329,7 @@ with tab1:
         'Lower Bound (₹)' : (result['future_prices'] * 0.95).round(0).astype(int),
         'Upper Bound (₹)' : (result['future_prices'] * 1.05).round(0).astype(int),
     })
-    st.dataframe(fc_df, use_container_width=True, hide_index=True)
+    st.dataframe(fc_df, width='stretch', hide_index=True)
 
     # Download forecast
     csv = fc_df.to_csv(index=False).encode('utf-8')
@@ -383,7 +383,7 @@ with tab2:
 
     with st.spinner("Computing all commodities..."):
         summary_df = all_metrics(df)
-    st.dataframe(summary_df, use_container_width=True, hide_index=True)
+    st.dataframe(summary_df, width='stretch', hide_index=True)
 
 with tab3:
     st.markdown("#### Dataset Overview")
@@ -394,10 +394,10 @@ with tab3:
     price_cols = [f'{c}_price' for c in COMMODITIES]
     stats = df[price_cols].describe().round(2)
     stats.columns = [c.replace('_price','').upper() for c in price_cols]
-    st.dataframe(stats, use_container_width=True)
+    st.dataframe(stats, width='stretch')
 
     st.markdown("#### Raw Data Preview")
-    st.dataframe(df[[f'date']+price_cols].tail(30), use_container_width=True, hide_index=True)
+    st.dataframe(df[[f'date']+price_cols].tail(30), width='stretch', hide_index=True)
 
     csv_full = df.to_csv(index=False).encode('utf-8')
     st.download_button("⬇️ Download Full Dataset CSV",
